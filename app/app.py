@@ -269,6 +269,10 @@ def create_app(mode: str | None = None) -> Flask:
         # off, so no traceback or debugger is exposed.
         abort(404)
 
+    @app.errorhandler(404)
+    def not_found(_error):
+        return render_template("404.html"), 404
+
     return app
 
 
