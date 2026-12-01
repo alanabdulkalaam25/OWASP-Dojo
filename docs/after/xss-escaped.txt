@@ -1,0 +1,9 @@
+Captured live with the in-app browser against http://127.0.0.1:5002 on 2026-12-01.
+
+The same stored payload was read back from the hardened build. Jinja autoescaping rendered it
+as text and no dialog appeared. The DOM contained:
+
+  document.querySelector('.note-body').innerHTML
+  &lt;img src=x onerror=alert(document.cookie)&gt;
+
+The screenshot xss-escaped.jpeg shows the note page displaying the payload as literal text.
