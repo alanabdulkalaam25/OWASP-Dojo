@@ -149,7 +149,7 @@ HTTP. `Secure` and HSTS are enabled with `DOJO_HTTPS=1` behind TLS.
 The XSS alert dialog is captured as text in
 [`docs/before/xss-alert.txt`](docs/before/xss-alert.txt) because the browser tool
 cannot screenshot a page while a JavaScript dialog is open. The dialog itself showed
-the real session cookie; the signature is redacted in the file.
+the real session cookie; the entire value is redacted in the evidence file.
 
 **After — hardened build**
 
@@ -219,6 +219,7 @@ OWASP-Dojo/
 ├── Dockerfile
 ├── docker-compose.yml
 ├── requirements.txt
+├── README.md
 ├── SECURITY.md
-└── README.md
+└── LICENSE
 ```

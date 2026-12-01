@@ -4,10 +4,10 @@ The browser correctly refused a page screenshot while the JavaScript dialog was 
 dialog was inspected with the browser's dialog API instead. It returned:
 
   type:    alert
-  message: session=eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFsaWNlIn0.aw78VQ.[signature redacted]
+  message: [session cookie value fully redacted]
 
-The signature is redacted in this text file; the dialog itself displayed the real session
-cookie. After dismissing the dialog, the rendered DOM still contained the raw payload:
+The entire cookie value is redacted in this text file; the dialog itself displayed the real
+session cookie. After dismissing the dialog, the rendered DOM still contained the raw payload:
 
   document.querySelector('.note-body').innerHTML
   <img src="x" onerror="alert(document.cookie)">
