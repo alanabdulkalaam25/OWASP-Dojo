@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Search · OWASP Dojo{% endblock %}
+{% block content %}
+<h1>Search your notes</h1>
+
+<form method="get" action="{{ url_for('search') }}" class="card searchbar">
+  <label class="sr-only" for="q">Search your notes</label>
+  <input id="q" name="q" value="{{ q }}" placeholder="Search title or body…">
+  <button type="submit">Search</button>
+</form>
+
+{% if q %}
+  <h2>Results for &ldquo;{{ q }}&rdquo;</h2>
+  {% if results %}
+  <table class="results">
+    <thead>
+      <tr><th>ID</th><th>Title</th><th>Body</th></tr>
+    </thead>
+    <tbody>
+      {% for row in results %}
+      <tr>
+        <td>{{ row['id'] }}</td>
+        <td>{{ row['title'] }}</td>
+        <td>{{ row['body'] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No matching notes.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ note['title'] }} · OWASP Dojo{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ url_for('index') }}">&larr; All notes</a></p>
+
+<article class="card note">
+  <header>
+    <h1>{{ note['title'] }}</h1>
+    <p class="muted">By {{ note['owner'] }} &middot; {{ note['created_at'] }}</p>
+  </header>
+  <div class="note-body">{{ note['body']|safe }}</div>
+</article>
+{% endblock %}

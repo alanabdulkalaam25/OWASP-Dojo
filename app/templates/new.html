@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}New note · OWASP Dojo{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>New note</h1>
+    <p class="muted">Private to {{ session['username'] }} in the fixed build.</p>
+  </div>
+</div>
+
+<form method="post" class="card form">
+  <label for="title">Title</label>
+  <input id="title" name="title" maxlength="200" required autofocus>
+
+  <label for="body">Body</label>
+  <textarea id="body" name="body" rows="9" required></textarea>
+
+  <button type="submit">Save note</button>
+</form>
+{% endblock %}

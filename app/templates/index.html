@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Your notes · OWASP Dojo{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Your notes</h1>
+    <p class="muted">Signed in as {{ session['username'] }}.</p>
+  </div>
+  <a class="button" href="{{ url_for('new_note') }}">New note</a>
+</div>
+
+{% if notes %}
+<div class="note-grid">
+  {% for note in notes %}
+  <article class="card note-card">
+    <h2><a href="{{ url_for('note', note_id=note['id']) }}">{{ note['title'] }}</a></h2>
+    <p>{{ note['body'] }}</p>
+    <footer>
+      <span>{{ note['created_at'] }}</span>
+      <a href="{{ url_for('note', note_id=note['id']) }}">Open</a>
+    </footer>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty">
+  <p>No notes yet. <a href="{{ url_for('new_note') }}">Create the first one</a>.</p>
+</div>
+{% endif %}
+{% endblock %}

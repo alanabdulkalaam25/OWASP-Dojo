@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}OWASP Dojo{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% if is_vulnerable %}
+  <div class="danger-banner" role="alert">
+    VULNERABLE MODE — localhost only. Never expose this.
+  </div>
+  {% endif %}
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('index') }}">OWASP Dojo<span class="brand-dot">.</span></a>
+      {% if session.get('username') %}
+      <nav class="nav" aria-label="Main navigation">
+        <a href="{{ url_for('index') }}">Notes</a>
+        <a href="{{ url_for('search') }}">Search</a>
+        <a href="{{ url_for('new_note') }}">New note</a>
+      </nav>
+      <div class="userbox">
+        <span class="user">{{ session['username'] }}</span>
+        <a class="logout" href="{{ url_for('logout') }}">Log out</a>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="page">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flashes">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <p>OWASP Dojo — a local security lab. Not production software.</p>
+  </footer>
+</body>
+</html>
