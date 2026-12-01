@@ -95,9 +95,29 @@ def create_app(mode: str | None = None) -> Flask:
         }
 
     @app.after_request
-    def disclose_versions(response):
+    def apply_security_headers(response):
         if app.config["MODE"] == "vulnerable":
+            # V4 (misconfiguration): advertise versions and send no hardening
+            # headers at all.
             response.headers["X-Powered-By"] = f"Flask/{FLASK_VERSION}"
+            return response
+
+        # V4 fix: output encoding is the primary XSS control; this CSP is the
+        # backstop. Do not rely on input blocklists.
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'"
+        )
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
+        response.headers.pop("X-Powered-By", None)
+
+        # HSTS only makes sense over TLS. The local HTTP lab is exempt.
+        if app.config.get("SESSION_COOKIE_SECURE"):
+            response.headers["Strict-Transport-Security"] = (
+                "max-age=31536000; includeSubDomains"
+            )
         return response
 
     # ------------------------------------------------------------------
@@ -163,14 +183,27 @@ def create_app(mode: str | None = None) -> Flask:
     @app.get("/notes/<int:note_id>")
     @login_required
     def note(note_id: int):
-        # V3 (IDOR): no ownership check in this build. Any authenticated user
-        # can read any note id.
-        row = db.get_db().execute(
-            "SELECT notes.*, users.username AS owner "
-            "FROM notes JOIN users ON users.id = notes.user_id "
-            "WHERE notes.id = ?",
-            (note_id,),
-        ).fetchone()
+        connection = db.get_db()
+
+        if app.config["MODE"] == "vulnerable":
+            # V3 (IDOR): no ownership check. Any authenticated user can read
+            # any note id.
+            row = connection.execute(
+                "SELECT notes.*, users.username AS owner "
+                "FROM notes JOIN users ON users.id = notes.user_id "
+                "WHERE notes.id = ?",
+                (note_id,),
+            ).fetchone()
+        else:
+            # V3 fix: enforce object-level ownership and return 404 rather than
+            # 403 so the response does not confirm that the object exists.
+            row = connection.execute(
+                "SELECT notes.*, users.username AS owner "
+                "FROM notes JOIN users ON users.id = notes.user_id "
+                "WHERE notes.id = ? AND notes.user_id = ?",
+                (note_id, session["user_id"]),
+            ).fetchone()
+
         if row is None:
             abort(404)
         return render_template("note.html", note=row)
@@ -201,16 +234,27 @@ def create_app(mode: str | None = None) -> Flask:
     @app.get("/search")
     @login_required
     def search():
-        # V1 (SQL injection): the query string is interpolated into SQL.
-        # The concatenated title/body expression keeps the exact UNION
-        # payload valid while preserving the "search title or body" behaviour.
         q = request.args.get("q", "")
         uid = session["user_id"]
-        sql = (
-            "SELECT id, title, body FROM notes "
-            f"WHERE user_id={uid} AND title || ' ' || body LIKE '%{q}%'"
-        )
-        results = db.get_db().execute(sql).fetchall()
+
+        if app.config["MODE"] == "vulnerable":
+            # V1 (SQL injection): the query string is interpolated into SQL.
+            # The concatenated title/body expression keeps the exact UNION
+            # payload valid while preserving the "search title or body"
+            # behaviour.
+            sql = (
+                "SELECT id, title, body FROM notes "
+                f"WHERE user_id={uid} AND title || ' ' || body LIKE '%{q}%'"
+            )
+            results = db.get_db().execute(sql).fetchall()
+        else:
+            # V1 fix: parameterized query. The payload is data, not SQL.
+            results = db.get_db().execute(
+                "SELECT id, title, body FROM notes "
+                "WHERE user_id = ? AND (title LIKE ? OR body LIKE ?)",
+                (uid, f"%{q}%", f"%{q}%"),
+            ).fetchall()
+
         return render_template("search.html", q=q, results=results)
 
     # ------------------------------------------------------------------
@@ -219,7 +263,11 @@ def create_app(mode: str | None = None) -> Flask:
 
     @app.get("/boom")
     def boom():
-        raise RuntimeError("Intentional exception for debug-configuration testing")
+        if app.config["MODE"] == "vulnerable":
+            raise RuntimeError("Intentional exception for debug-configuration testing")
+        # V4 fix: the route does not exist in the hardened build, and debug is
+        # off, so no traceback or debugger is exposed.
+        abort(404)
 
     return app
 

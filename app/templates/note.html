@@ -8,6 +8,10 @@
     <h1>{{ note['title'] }}</h1>
     <p class="muted">By {{ note['owner'] }} &middot; {{ note['created_at'] }}</p>
   </header>
+  {% if is_vulnerable %}
   <div class="note-body">{{ note['body']|safe }}</div>
+  {% else %}
+  <div class="note-body">{{ note['body'] }}</div>
+  {% endif %}
 </article>
 {% endblock %}
