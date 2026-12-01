@@ -1,0 +1,77 @@
+{
+  "target": "http://127.0.0.1:5002",
+  "generated_at": "2026-12-01T16:54:31+00:00",
+  "login": {
+    "success": true,
+    "detail": "logged in as alice"
+  },
+  "score": {
+    "passed": 9,
+    "applicable": 9,
+    "failed": 0,
+    "not_applicable": 3,
+    "total": 12
+  },
+  "checks": [
+    {
+      "name": "Content-Security-Policy",
+      "status": "PASS",
+      "detail": "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'"
+    },
+    {
+      "name": "X-Content-Type-Options",
+      "status": "PASS",
+      "detail": "nosniff"
+    },
+    {
+      "name": "Frame protection",
+      "status": "PASS",
+      "detail": "X-Frame-Options: DENY"
+    },
+    {
+      "name": "Referrer-Policy",
+      "status": "PASS",
+      "detail": "no-referrer"
+    },
+    {
+      "name": "Permissions-Policy",
+      "status": "PASS",
+      "detail": "geolocation=(), camera=(), microphone=()"
+    },
+    {
+      "name": "Strict-Transport-Security",
+      "status": "N/A",
+      "detail": "target is HTTP, not HTTPS"
+    },
+    {
+      "name": "Version disclosure",
+      "status": "PASS",
+      "detail": "Server: waitress"
+    },
+    {
+      "name": "Session cookie HttpOnly",
+      "status": "PASS",
+      "detail": "cookie 'session' HttpOnly=True"
+    },
+    {
+      "name": "Session cookie SameSite",
+      "status": "PASS",
+      "detail": "SameSite=Lax"
+    },
+    {
+      "name": "Session cookie Secure",
+      "status": "N/A",
+      "detail": "target is HTTP, not HTTPS"
+    },
+    {
+      "name": "Debug error exposure (/boom)",
+      "status": "PASS",
+      "detail": "HTTP 404; no debugger or traceback"
+    },
+    {
+      "name": "TLS certificate",
+      "status": "N/A",
+      "detail": "target is HTTP, not HTTPS"
+    }
+  ]
+}
