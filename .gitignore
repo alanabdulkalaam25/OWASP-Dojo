@@ -1,0 +1,14 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local state and secrets
+*.db
+.env
+reports/*.log
+docs/**/tmp/
+
+# Local build brief (not part of the portfolio artifact)
+OWASP_DOJO_BUILD_PROMPT.md
