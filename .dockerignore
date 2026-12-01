@@ -1,0 +1,12 @@
+.git
+.venv
+__pycache__
+*.py[cod]
+*.db
+.pytest_cache
+.env
+docs
+reports
+tests
+exploits
+secaudit

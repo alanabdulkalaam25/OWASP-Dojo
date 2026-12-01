@@ -1,0 +1,21 @@
+# Docker is not installed on the build machine; these files are provided but
+# were not verified locally. The vulnerable service is for localhost study only
+# and must never be exposed to another machine or the public internet.
+services:
+  vulnerable:
+    build: .
+    image: owasp-dojo-lab:local
+    environment:
+      MODE: vulnerable
+    ports:
+      - "127.0.0.1:5001:8000"
+    restart: "no"
+
+  hardened:
+    build: .
+    image: owasp-dojo-lab:local
+    environment:
+      MODE: hardened
+    ports:
+      - "127.0.0.1:5002:8000"
+    restart: "no"

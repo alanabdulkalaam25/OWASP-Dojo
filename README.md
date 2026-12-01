@@ -105,6 +105,21 @@ python secaudit/secaudit.py --base-url http://127.0.0.1:5002 --json reports/seca
 python -m pytest -q
 ```
 
+### Docker (provided, not verified)
+
+Docker is not installed on the build machine, so the Docker files were **not built
+or run**:
+
+```powershell
+docker compose up --build
+```
+
+Compose binds both services to the host loopback only: vulnerable on
+`127.0.0.1:5001` and hardened on `127.0.0.1:5002`. Never publish the vulnerable
+port. The container runs waitress, so the Flask interactive debugger is not
+available there; use the local `python run.py --mode vulnerable` flow for the V4
+debugger proof.
+
 ## Results
 
 | Check | Before (`:5001`) | After (`:5002`) |
